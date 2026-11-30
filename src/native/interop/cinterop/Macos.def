@@ -1,0 +1,5 @@
+package = io.github.kotlinmania.webbrowser.macos.cinterop
+headers = macos_wrapper.h
+headerFilter = macos_wrapper.h
+compilerOpts = -Isrc/native/interop/cinterop
+staticLibraries = macos_wrapper.a
