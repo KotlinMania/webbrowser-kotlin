@@ -9,12 +9,17 @@ detekt = "2.0.0-alpha.6"
 ktlint = "14.2.0"
 ktlintEngine = "1.8.0"
 kotlinxBenchmark = "0.5.0"
-log = "0.1.4"
+log = "0.2.0"
 serialTest = "0.1.0"
 urlencoding = "0.1.1"
 
 androidxTestRunner = "1.7.0"
-rustLang = "0.3.2"
+rustLang = "0.3.5"
+coreFoundation = "0.2.0"
+objc2Foundation = "0.3.2"
+objc2 = "0.1.0"
+url = "0.2.1"
+envLogger = "0.1.1"
 
 [plugins]
 android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "androidKmp" }
@@ -40,19 +45,20 @@ urlencoding-kotlin = { module = "io.github.kotlinmania:urlencoding-kotlin", vers
 
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
 rust-lang-kotlin = { module = "io.github.kotlinmania:rust-lang-kotlin", version.ref = "rustLang" }
+core-foundation-kotlin = { module = "io.github.kotlinmania:core-foundation-kotlin", version.ref = "coreFoundation" }
+objc2-foundation-kotlin = { module = "io.github.kotlinmania:objc2-foundation-kotlin", version.ref = "objc2Foundation" }
+objc2-kotlin = { module = "io.github.kotlinmania:objc2-kotlin", version.ref = "objc2" }
+url-kotlin = { module = "io.github.kotlinmania:url-kotlin", version.ref = "url" }
+env-logger-kotlin = { module = "io.github.kotlinmania:env-logger-kotlin", version.ref = "envLogger" }
 
 [bundles]
 webbrowser-commonMain = [
-  "kotlinx-coroutines-core",
-  "kotlinx-datetime",
-  "collections-immutable",
   "log-kotlin",
   "rust-lang-kotlin",
+  "url-kotlin",
 ]
 webbrowser-commonTest = [
   "serial-test-kotlin",
   "urlencoding-kotlin",
-]
-rust-lang-commonMain = [
-  "rust-lang-kotlin",
+  "env-logger-kotlin",
 ]

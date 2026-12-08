@@ -1,11 +1,12 @@
 package io.github.kotlinmania.webbrowser
 
+import io.github.kotlinmania.rustlang.core.io.error.Error
 import io.github.kotlinmania.rustlang.core.result.Result as RustResult
 
 /**
  * Browser types available
  */
-public sealed class Browser : FromStr<ParseBrowserError> {
+public sealed class Browser {
     /**
      * Operating system's default browser
      */
@@ -69,17 +70,16 @@ public sealed class Browser : FromStr<ParseBrowserError> {
      */
     public open fun exists(): Boolean = openBrowserWithOptions(this, "https://rootnet.in", BrowserOptions.new().withDryRun(true)).isOk()
 
-    public open fun fmt(f: StringBuilder) {
+    public open fun fmt(f: StringBuilder): RustResult<Unit, io.github.kotlinmania.rustlang.core.fmt.Error> =
         when (this) {
-            Browser.Default -> f.append("Default")
-            Browser.Firefox -> f.append("Firefox")
-            Browser.InternetExplorer -> f.append("Internet Explorer")
-            Browser.Chrome -> f.append("Chrome")
-            Browser.Opera -> f.append("Opera")
-            Browser.Safari -> f.append("Safari")
-            Browser.WebPositive -> f.append("WebPositive")
+            Browser.Default -> run { f.append("Default"); RustResult.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit) }
+            Browser.Firefox -> run { f.append("Firefox"); RustResult.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit) }
+            Browser.InternetExplorer -> run { f.append("Internet Explorer"); RustResult.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit) }
+            Browser.Chrome -> run { f.append("Chrome"); RustResult.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit) }
+            Browser.Opera -> run { f.append("Opera"); RustResult.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit) }
+            Browser.Safari -> run { f.append("Safari"); RustResult.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit) }
+            Browser.WebPositive -> run { f.append("WebPositive"); RustResult.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit) }
         }
-    }
 
     public companion object {
         /**

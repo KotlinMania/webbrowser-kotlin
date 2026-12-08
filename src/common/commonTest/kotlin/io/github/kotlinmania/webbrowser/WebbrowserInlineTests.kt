@@ -1,7 +1,5 @@
 package io.github.kotlinmania.webbrowser
 
-import io.github.kotlinmania.rustlang.core.result.Result as RustResult
-
 // Rust library to open URLs and local files in the web browsers available on a platform, with guarantees of [Consistent Behaviour](#consistent-behaviour).
 //
 // Inspired by the [webbrowser](https://docs.python.org/2/library/webbrowser.html) python library.

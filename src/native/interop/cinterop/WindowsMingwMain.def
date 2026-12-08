@@ -1,0 +1,5 @@
+package = io.github.kotlinmania.webbrowser.windows.cinterop
+headers = windows_mingw_main_wrapper.h
+headerFilter = windows_mingw_main_wrapper.h
+compilerOpts = -Isrc/native/interop/cinterop
+staticLibraries = windows_mingw_main_wrapper.a

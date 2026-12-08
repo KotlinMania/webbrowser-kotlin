@@ -1,20 +1,23 @@
 package io.github.kotlinmania.webbrowser
 
-import io.github.kotlinmania.rustlang.core.error.Error
-import io.github.kotlinmania.rustlang.core.slice.len
-import io.github.kotlinmania.rustlang.core.str.len
+import io.github.kotlinmania.rustlang.alloc.io.error.new
+import io.github.kotlinmania.rustlang.alloc.string.RustAllocString
+import io.github.kotlinmania.rustlang.core.fmt.fmt
+import io.github.kotlinmania.rustlang.core.io.error.Error
+import io.github.kotlinmania.rustlang.core.io.error.ErrorKind
+import io.github.kotlinmania.rustlang.core.io.error.Result
+import io.github.kotlinmania.rustlang.std.env.currentDir
+import io.github.kotlinmania.rustlang.std.path.PathBuf
 import io.github.kotlinmania.url.Url
 import io.github.kotlinmania.rustlang.core.result.Result as RustResult
 
 /**
  * The Error type for parsing a string into a Browser.
  */
-public open class ParseBrowserError : Error {
+public open class ParseBrowserError : io.github.kotlinmania.rustlang.core.error.Error {
     public open fun clone(): ParseBrowserError = ParseBrowserError()
 
-    public open fun fmt(f: StringBuilder) {
-        f.append("Invalid browser given")
-    }
+    public open fun fmt(f: StringBuilder): RustResult<Unit, io.github.kotlinmania.rustlang.core.fmt.Error> = run { f.append("Invalid browser given"); RustResult.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit) }
 
     public override fun description(): String = "invalid browser"
 
@@ -29,14 +32,12 @@ public open class ParseBrowserError : Error {
  */
 public open class BrowserOptions(
     public var suppressOutput: Boolean,
-    public var targetHint: String,
+    public var targetHint: RustAllocString,
     public var dryRun: Boolean,
 ) {
     public open fun clone(): BrowserOptions = BrowserOptions(suppressOutput, targetHint, dryRun)
 
-    public open fun fmt(f: StringBuilder) {
-        f.append("BrowserOptions(supress_output=${this.suppressOutput}, target_hint=${this.targetHint}, dry_run=${this.dryRun})")
-    }
+    public open fun fmt(f: StringBuilder): RustResult<Unit, io.github.kotlinmania.rustlang.core.fmt.Error> = run { f.append("BrowserOptions(supress_output=${this.suppressOutput}, target_hint=${this.targetHint}, dry_run=${this.dryRun})"); RustResult.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit) }
 
     /**
      * Determines whether stdout/stderr of the appropriate browser command is suppressed
@@ -56,7 +57,7 @@ public open class BrowserOptions(
      * a hint, it may or may not be honoured (currently guaranteed only in wasm).
      */
     public open fun withTargetHint(targetHint: String): BrowserOptions {
-        this.targetHint = targetHint.toOwned()
+        this.targetHint = RustAllocString.from(targetHint)
         return this
     }
 
@@ -71,7 +72,7 @@ public open class BrowserOptions(
 
     public companion object {
         public fun default(): BrowserOptions {
-            val targetHint = (null.unwrapOr("_blank")).toString()
+            val targetHint = RustAllocString.from(null.unwrapOr("_blank"))
             return BrowserOptions(suppressOutput = true, targetHint = targetHint, dryRun = false)
         }
 
@@ -110,45 +111,39 @@ public open class TargetType(
      */
     public open fun getHttpUrl(): Result<String> =
         if (this.isHttp()) {
-            RustResult.Ok<String, io.github.kotlinmania.rustlang.core.error.Error>(this.value.asStr())
+            RustResult.Ok<String, io.github.kotlinmania.rustlang.core.io.error.Error>(this.value.asStr())
         } else {
-            RustResult.Err<String, io.github.kotlinmania.rustlang.core.error.Error>(Error.new(ErrorKind.InvalidInput, "not an http url"))
+            RustResult.Err<String, io.github.kotlinmania.rustlang.core.io.error.Error>(Error.new(ErrorKind.InvalidInput, "not an http url"))
         }
 
     public open fun deref(): String = this.value.asStr()
 
-    public open fun fmt(f: StringBuilder) {
-        f.append((((this as Any?) as String)))
-    }
+    public open fun fmt(f: StringBuilder): RustResult<Unit, io.github.kotlinmania.rustlang.core.fmt.Error> = run { f.append((((this as Any?) as String))); RustResult.Ok<Unit, io.github.kotlinmania.rustlang.core.fmt.Error>(Unit) }
 
     public companion object {
         public fun fromFilePath(value: String): Result<TargetType> {
             val pb = PathBuf.from(value)
             val url =
                 when (val tryResult = Url.fromFilePath(if (pb.isRelative()) {
-                    when (val tryResult = currentDir()) { is RustResult.Ok<*, *> -> tryResult.okValue(); is RustResult.Err<*, *> -> return RustResult.Err<TargetType, io.github.kotlinmania.rustlang.core.error.Error>(tryResult.errValue()) }.join(pb)
+                    when (val tryResult = currentDir()) { is RustResult.Ok -> tryResult.okValue(); is RustResult.Err -> return RustResult.Err<TargetType, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue()) }.join(pb)
                 } else {
                     pb
-                }).mapErr({ Error.new(ErrorKind.InvalidInput, "failed to convert path to url") })) { is RustResult.Ok<*, *> -> tryResult.okValue(); is RustResult.Err<*, *> -> return RustResult.Err<TargetType, io.github.kotlinmania.rustlang.core.error.Error>(tryResult.errValue()) }
-            return RustResult.Ok<TargetType, io.github.kotlinmania.rustlang.core.error.Error>(TargetType(url))
+                }).mapErr({ Error.new(ErrorKind.InvalidInput, "failed to convert path to url") })) { is RustResult.Ok -> tryResult.okValue(); is RustResult.Err -> return RustResult.Err<TargetType, io.github.kotlinmania.rustlang.core.io.error.Error>(tryResult.errValue()) }
+            return RustResult.Ok<TargetType, io.github.kotlinmania.rustlang.core.io.error.Error>(TargetType(url))
         }
 
-        public fun tryFrom(value: String): Result<TargetType> {
-            return when (val tryResult = Url.parse(value).map({ u -> RustResult.Ok(TargetType(u)) }).mapErr({ Error.new(ErrorKind.InvalidInput, "invalid url for wasm") })) { is RustResult.Ok<*, *> -> tryResult.okValue(); is RustResult.Err<*, *> -> return RustResult.Err<TargetType, io.github.kotlinmania.rustlang.core.error.Error>(tryResult.errValue()) }
-        }
-
-        public fun tryFromString(value: String): Result<TargetType> =
+        public fun tryFrom(value: String): Result<TargetType> =
             run {
                 val matchVal = Url.parse(value)
-                when (matchVal) { is RustResult.Ok<*, *> -> {
+                when (matchVal) { is RustResult.Ok -> {
                     val u = matchVal.okValue()
-                    if (u.scheme().len() == 1 && false) {
+                    if (u.scheme().length == 1 && false) {
                         // this can happen in windows that C:\abc.html gets parsed as scheme "C"
                         TargetType.fromFilePath(value)
                     } else {
-                        RustResult.Ok<TargetType, io.github.kotlinmania.rustlang.core.error.Error>(TargetType(u))
+                        RustResult.Ok<TargetType, io.github.kotlinmania.rustlang.core.io.error.Error>(TargetType(u))
                     }
-                }; is RustResult.Err<*, *> -> {
+                }; is RustResult.Err -> {
                     TargetType.fromFilePath(value)
                 } }
             }
