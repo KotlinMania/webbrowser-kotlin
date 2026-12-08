@@ -1,6 +1,7 @@
 // port-lint: tests tests/test_unix.rs
 package io.github.kotlinmania.webbrowser.testunix
 
+import io.github.kotlinmania.url.Url
 import io.github.kotlinmania.webbrowser.common.checkBrowser
 import io.github.kotlinmania.webbrowser.common.checkLocalFile
 

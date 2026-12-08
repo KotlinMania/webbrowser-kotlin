@@ -1,6 +1,7 @@
 // port-lint: tests macos.rs
 package io.github.kotlinmania.webbrowser.macos
 
+import io.github.kotlinmania.envlogger.tryInit
 import io.github.kotlinmania.webbrowser.Browser
 import io.github.kotlinmania.webbrowser.BrowserOptions
 import io.github.kotlinmania.webbrowser.ErrorKind

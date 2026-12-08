@@ -1,6 +1,9 @@
 // port-lint: tests tests/test_android.rs
 package io.github.kotlinmania.webbrowser.testandroid
 
+import io.github.kotlinmania.log.debug
+import io.github.kotlinmania.log.info
+import io.github.kotlinmania.log.kv.Error
 import io.github.kotlinmania.rustlang.core.result.Result
 import io.github.kotlinmania.webbrowser.checkRequestReceivedUsing
 
@@ -15,7 +18,7 @@ public class TestAndroidTests {
     //
     @kotlin.test.Test
     public fun testAndroid() {
-        val appDir = PathBuf.from(env("CARGO_MANIFEST_DIR"))
+        val appDir = PathBuf.from("/Volumes/stuff/Projects/kotlinmania/webbrowser-kotlin/tmp/webbrowser")
         appDir.push("tests/test-android-app")
         val uri = "/$testPlatform"
         checkRequestReceivedUsing(uri, "127.0.0.1", { url, port ->
@@ -42,11 +45,11 @@ public class TestAndroidTests {
                     if (status.success()) {
                         info("adb uninstall successful")
                     } else {
-                        error("adb uninstall failed")
+                        Error("adb uninstall failed")
                     }
                 }
                 else -> {
-                    error("failed to run {adb_cmd:?}")
+                    Error("failed to run {adb_cmd:?}")
                 }
             }
             val adbReversePort = "tcp:$port"
@@ -56,7 +59,7 @@ public class TestAndroidTests {
             // invoke app in android
             var apkRunCmd = Command.new("cargo")
             apkRunCmd.arg("apk").arg("run")
-            when (val matchVal1 = optionEnv("ANDROID_TARGET")) {
+            when (val matchVal1 = null) {
                 null -> {}
                 else -> {
                     val target = matchVal1

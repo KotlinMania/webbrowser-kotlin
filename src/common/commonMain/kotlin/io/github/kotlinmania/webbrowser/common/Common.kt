@@ -1,6 +1,7 @@
 // port-lint: source common.rs
 package io.github.kotlinmania.webbrowser.common
 
+import io.github.kotlinmania.log.debug
 import io.github.kotlinmania.rustlang.core.error.Error
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.result.Result

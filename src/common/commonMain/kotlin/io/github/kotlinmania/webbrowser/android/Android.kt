@@ -65,7 +65,7 @@ public fun openBrowserDefault(url: String, options: BrowserOptions): Result<Unit
  * See [issue #53](https://github.com/amodm/webbrowser-rs/issues/53)
  */
 public fun tryForTermux(url: String, options: BrowserOptions): Result<Unit> {
-    return if (variable("TERMUX_VERSION").isOk()) {
+    return if (Env.variable("TERMUX_VERSION").isOk()) {
         // return true on dry-run given that termux-open command is guaranteed to be present
         if (options.dryRun) {
             return RustResult.Ok(Unit)

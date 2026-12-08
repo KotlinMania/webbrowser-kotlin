@@ -1,6 +1,7 @@
 // port-lint: tests unix.rs
 package io.github.kotlinmania.webbrowser.unix
 
+import io.github.kotlinmania.envlogger.tryInit
 import io.github.kotlinmania.webbrowser.BrowserOptions
 import io.github.kotlinmania.rustlang.core.result.Result as RustResult
 

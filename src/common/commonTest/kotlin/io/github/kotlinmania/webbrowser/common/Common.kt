@@ -3,8 +3,14 @@
 
 package io.github.kotlinmania.webbrowser.common
 
+import io.github.kotlinmania.envlogger.tryInit
+import io.github.kotlinmania.rand.rngs.threadRng
 import io.github.kotlinmania.rustlang.core.clone.clone
 import io.github.kotlinmania.rustlang.core.result.Result
+import io.github.kotlinmania.tokio.spawn
+import io.github.kotlinmania.tokio.time.Duration
+import io.github.kotlinmania.tokio.time.sleep
+import io.github.kotlinmania.urlencoding.decode
 
 public open class AppState internal constructor(
     txCtorArg: cbc.Sender<String>,
@@ -62,7 +68,7 @@ public fun checkRequestReceivedUsing(uri: String, host: String, op: (String, USh
     // invoke the op
     op("http://$host:$port$uri", port)
     // wait for the url to be hit
-    val timeout = optionEnv("TEST_REQ_TIMEOUT").map({ s -> s.parse().expect("failed to parse TEST_REQ_TIMEOUT") }).unwrapOr(90)
+    val timeout = null.map({ s -> s.parse().expect("failed to parse TEST_REQ_TIMEOUT") }).unwrapOr(90)
     run {
         val matchVal = rx.recvTimeout(Duration.fromSecs(timeout))
         when (matchVal) { is Result.Ok<*, *> -> {
@@ -82,7 +88,22 @@ public fun checkRequestReceived(browser: Browser, uri: String) {
     })
 }
 
-// Omitted quickcheck/rand property test items pending quickcheck-kotlin / rand-kotlin port (Hermes Kanban card 19971811).
+public fun checkLocalFile(browser: Browser, htmlDir: PathBuf?, urlOp: (PathBuf) -> String) {
+    val cwd = currentDir().expect("unable to determine current dir")
+    val tmpdir = cwd.join("target").join("tmp")
+    val htmlDir1 = (htmlDir ?: tmpdir)
+    val id = threadRng().nextU32()
+    val pb = htmlDir1.join("test.$id.html")
+    val imgUri = "$uriPng1px?r=$id"
+    checkRequestReceivedUsing(imgUri, "127.0.0.1", { uri, port ->
+        val url = urlOp(pb)
+        var htmlFile = fs.File.create(pb).expect("failed to create html file")
+        htmlFile.writeFmt("<p>html file: ${pb.asOsStr().toStringLossy()}</p><p>url: $url</p>img: <img src=\"$uri\"/>").expect("failed to write html file")
+        (htmlFile).let { }
+        openBrowser(browser, url).expect("failed to open browser")
+    })
+    fs.removeFile(pb)
+}
 
 public fun checkBrowser(browser: Browser, platform: String) {
     checkRequestReceived(browser, "/$platform")

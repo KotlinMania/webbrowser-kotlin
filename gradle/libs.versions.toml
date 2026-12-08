@@ -14,7 +14,7 @@ serialTest = "0.1.0"
 urlencoding = "0.1.1"
 
 androidxTestRunner = "1.7.0"
-rustLang = "0.3.0"
+rustLang = "0.3.2"
 
 [plugins]
 android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "androidKmp" }

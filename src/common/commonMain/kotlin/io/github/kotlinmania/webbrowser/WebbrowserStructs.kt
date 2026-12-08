@@ -3,6 +3,7 @@ package io.github.kotlinmania.webbrowser
 import io.github.kotlinmania.rustlang.core.error.Error
 import io.github.kotlinmania.rustlang.core.slice.len
 import io.github.kotlinmania.rustlang.core.str.len
+import io.github.kotlinmania.url.Url
 import io.github.kotlinmania.rustlang.core.result.Result as RustResult
 
 /**
@@ -70,7 +71,7 @@ public open class BrowserOptions(
 
     public companion object {
         public fun default(): BrowserOptions {
-            val targetHint = (optionEnv("WEBBROWSER_WASM_TARGET").unwrapOr("_blank")).toString()
+            val targetHint = (null.unwrapOr("_blank")).toString()
             return BrowserOptions(suppressOutput = true, targetHint = targetHint, dryRun = false)
         }
 

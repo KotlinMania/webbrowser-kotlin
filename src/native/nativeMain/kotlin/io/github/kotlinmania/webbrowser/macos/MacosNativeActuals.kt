@@ -2,6 +2,7 @@
 
 package io.github.kotlinmania.webbrowser.macos
 
+import io.github.kotlinmania.corefoundation.url.CFURLRef
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.webbrowser.macos.cinterop.webbrowserMacosLSOpenFromURLSpec

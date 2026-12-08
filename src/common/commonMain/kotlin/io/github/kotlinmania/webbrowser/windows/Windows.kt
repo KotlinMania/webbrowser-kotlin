@@ -3,6 +3,7 @@
 
 package io.github.kotlinmania.webbrowser.windows
 
+import io.github.kotlinmania.log.trace
 import io.github.kotlinmania.rustlang.core.error.Error
 import io.github.kotlinmania.rustlang.core.mem.AddressableArrayLocal
 import io.github.kotlinmania.rustlang.core.mem.AddressableLocal

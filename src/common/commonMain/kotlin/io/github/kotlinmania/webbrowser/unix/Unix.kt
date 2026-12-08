@@ -1,6 +1,8 @@
 // port-lint: source unix.rs
 package io.github.kotlinmania.webbrowser.unix
 
+import io.github.kotlinmania.log.debug
+import io.github.kotlinmania.log.trace
 import io.github.kotlinmania.rustlang.core.char.methods.toAsciiLowercase
 import io.github.kotlinmania.rustlang.core.error.Error
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr

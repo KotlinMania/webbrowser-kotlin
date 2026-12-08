@@ -23,7 +23,7 @@ public class TestIosTests {
     public fun testIos() {
         val uri = "/$testPlatform"
         val ipv4 = getIpv4Address()
-        val appDir = PathBuf.from(env("CARGO_MANIFEST_DIR"))
+        val appDir = PathBuf.from("/Volumes/stuff/Projects/kotlinmania/webbrowser-kotlin/tmp/webbrowser")
         appDir.push("tests/test-ios-app")
         // build test glue code
         val glueDir = PathBuf.from(appDir)

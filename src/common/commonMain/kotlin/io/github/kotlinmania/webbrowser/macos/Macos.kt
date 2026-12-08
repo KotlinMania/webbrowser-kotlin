@@ -1,13 +1,25 @@
 // port-lint: source macos.rs
 package io.github.kotlinmania.webbrowser.macos
 
+import io.github.kotlinmania.corefoundation.array.CFArray
+import io.github.kotlinmania.corefoundation.array.CFArrayRef
+import io.github.kotlinmania.corefoundation.error.CFError
+import io.github.kotlinmania.corefoundation.error.CFErrorRef
+import io.github.kotlinmania.corefoundation.string.kCFStringEncodingUTF8
+import io.github.kotlinmania.corefoundation.url.CFURLCreateWithBytes
+import io.github.kotlinmania.corefoundation.url.CFURLRef
+import io.github.kotlinmania.corefoundation.url.Cfurl
+import io.github.kotlinmania.log.debug
+import io.github.kotlinmania.log.trace
 import io.github.kotlinmania.rustlang.core.error.Error
 import io.github.kotlinmania.rustlang.core.mem.AddressableLocal
 import io.github.kotlinmania.rustlang.core.mem.RustMutableReference
 import io.github.kotlinmania.rustlang.core.mem.UnresolvedTypeLayout
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.ptr.constptr.asRef
 import io.github.kotlinmania.rustlang.core.ptr.constptr.isNull
+import io.github.kotlinmania.rustlang.core.ptr.mutptr.asRef
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.isNull
 import io.github.kotlinmania.rustlang.core.result.Result
 import io.github.kotlinmania.rustlang.core.slice.asPtr
@@ -39,7 +51,7 @@ public fun openBrowserInternal(browser: Browser, target: TargetType, options: Br
                         var err by localStorageL22C16
                         val result = LSCopyDefaultApplicationURLForURL(dummyUrl.asConcreteTypeRef(), LSROLE_VIEWER, RustMutableReference(localStorageL22C16.asMutPtr(), localStorageL22C16.layout))
                         if (result.isNull()) {
-                            error("failed to get default browser: {}", CFError.wrapUnderCreateRule(err))
+                            Error("failed to get default browser: {}", CFError.wrapUnderCreateRule(err))
                             createCfUrl(DEFAULT_BROWSER_URL)
                         } else {
                             val cfUrl = Cfurl.wrapUnderCreateRule(result)
@@ -50,23 +62,27 @@ public fun openBrowserInternal(browser: Browser, target: TargetType, options: Br
                 }
             }
             else -> {
-                return RustResult.Err(Error.new(ErrorKind.NotFound, "browser not supported on macos"))
+                return RustResult.Err<Unit, Error>(Error.new(ErrorKind.NotFound, "browser not supported on macos"))
             }
-        }.okOrElse({ Error.new(ErrorKind.Other, "failed to create CFURL") })) { is RustResult.Ok<*, *> -> tryResult.okValue(); is RustResult.Err<*, *> -> return RustResult.Err(tryResult.errValue()) }
+        }.okOrElse({ Error.new(ErrorKind.Other, "failed to create CFURL") })) { is RustResult.Ok<*, *> -> tryResult.okValue(); is RustResult.Err<*, *> -> return RustResult.Err<Unit, Error>(tryResult.errValue()) }
+    val cfUrl1 = when (val tryResult = (createCfUrl(target.asRef())?.let { RustResult.Ok(it) } ?: RustResult.Err(Error.new(ErrorKind.Other, "failed to create CFURL")))) { is RustResult.Ok<*, *> -> tryResult.okValue(); is RustResult.Err<*, *> -> return RustResult.Err<Unit, Error>(tryResult.errValue()) }
+    val urlsV = listOf(cfUrl1)
+    val urlsArr = CFArray.fromCftypes(urlsV)
+    AddressableLocal(LSLaunchURLSpec(appUrl = browserCfUrl.asConcreteTypeRef(), itemUrls = urlsArr.asConcreteTypeRef(), passThruParams = ConstPtr(0L), launchFlags = LS_LAUNCH_FLAG_DEFAULTS or LS_LAUNCH_FLAG_ASYNC, asyncRefCon = ConstPtr(0L)), UnresolvedTypeLayout<LSLaunchURLSpec>())
     // handle dry-run scenario
     if (options.dryRun) {
         return when (val matchVal1 = browserCfUrl.toPath()) {
             null -> {
-                RustResult.Err(Error.new(ErrorKind.Other, "unable to convert app url to path"))
+                RustResult.Err<Unit, Error>(Error.new(ErrorKind.Other, "unable to convert app url to path"))
             }
             else -> {
                 val path = matchVal1
                 if (path.isDir()) {
                     debug("dry-run: not actually opening the browser {}", browser)
-                    RustResult.Ok(Unit)
+                    RustResult.Ok<Unit, Error>(Unit)
                 } else {
                     debug("dry-run: browser {} not found", browser)
-                    RustResult.Err(Error.new(ErrorKind.NotFound, "browser not found"))
+                    RustResult.Err<Unit, Error>(Error.new(ErrorKind.NotFound, "browser not found"))
                 }
             }
         }
@@ -77,9 +93,9 @@ public fun openBrowserInternal(browser: Browser, target: TargetType, options: Br
     val status = LSOpenFromURLSpec(spec, RustMutableReference(localStorageL86C4.asMutPtr(), localStorageL86C4.layout))
     trace("received status: {status}")
     return if (status == 0) {
-        RustResult.Ok(Unit)
+        RustResult.Ok<Unit, Error>(Unit)
     } else {
-        RustResult.Err(Error.from(LSError.from(status)))
+        RustResult.Err<Unit, Error>(Error.from(LSError.from(status)))
     }
 }
 

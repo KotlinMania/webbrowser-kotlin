@@ -1,6 +1,10 @@
 // port-lint: source ios.rs
 package io.github.kotlinmania.webbrowser.ios
 
+import io.github.kotlinmania.objc2foundation.NSDictionary
+import io.github.kotlinmania.objc2foundation.NSObject
+import io.github.kotlinmania.objc2foundation.NSString
+import io.github.kotlinmania.objc2foundation.Nsurl
 import io.github.kotlinmania.rustlang.core.error.Error
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout

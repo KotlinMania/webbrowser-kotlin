@@ -15,7 +15,7 @@ public class TestWasmTests {
         val ipv4 = "127.0.0.1"
         checkRequestReceivedUsing(uri.into(), ipv4, { url, port ->
             // modify html to use the correct url
-            var appDir = PathBuf.from(env("CARGO_MANIFEST_DIR"))
+            var appDir = PathBuf.from("/Volumes/stuff/Projects/kotlinmania/webbrowser-kotlin/tmp/webbrowser")
             appDir.push("tests/test-wasm-app")
             var srcHtml = PathBuf.from(appDir)
             srcHtml.push("test.html")
